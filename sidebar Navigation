@@ -1,0 +1,98 @@
+import React from 'react';
+import { useLocation } from 'react-router-dom';
+
+const Navigation = ({ isMobileMenuOpen, isMobile }) => {
+  const location = useLocation();
+  const currentPath = location.pathname;
+  
+  // Determine which nav item should be active based on the current path
+  const isActive = (path) => {
+    if (path === '/') {
+      return currentPath === path;
+    }
+    return currentPath.startsWith(path);
+  };
+  return (
+    <aside
+      className={`fixed lg:static inset-y-0 left-0 z-40 w-64 md:w-72 bg-white border-r border-gray-100 flex flex-col shadow-xl h-full transform ${
+        isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+      } lg:translate-x-0 transition-transform duration-300 ease-in-out`}
+      style={{
+        paddingTop: isMobile ? '4rem' : '0',
+        height: isMobile ? 'calc(100vh - 4rem)' : '100vh',
+        top: isMobile ? '4rem' : '0'
+      }}
+    >
+      {/* Logo - Hidden on mobile, visible on larger screens */}
+      <div className="hidden lg:flex items-center justify-center pt-16 pb-4 px-2">
+        <div className="w-48">
+          <img 
+            src="/src/assets/Knowles-logo.png" 
+            alt="Knowles Logo" 
+            className="w-full h-auto object-contain"
+          />
+        </div>
+      </div>
+
+      <nav className="flex-1 mt-6">
+        <div data-nav-item="dashboard">
+          <NavItem 
+            label="Dashboard" 
+            active={isActive('/')} 
+            path="/"
+          />
+        </div>
+        <div data-nav-item="attendance">
+          <NavItem 
+            label="Attendance" 
+            active={isActive('/attendance')} 
+            path="/attendance"
+          />
+        </div>
+      </nav>
+
+      {/* Profile Section - Only shown on mobile */}
+      {isMobile && (
+        <div className="mt-auto p-6 border-t border-gray-100">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+              <img 
+                src="/src/assets/profile-placeholder.png" 
+                alt="Profile"
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiYjMTAxMDEwOyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAyMXYtMmE0IDQgMCAwIDAtNC00SDhhNCA0IDAgMDAtNCA0djIiPjwvcGF0aD48Y2lyY2xlIGN4PSIxMiIgY3k9IjciIHI9IjQiPjwvY2lyY2xlPjwvc3ZnPg==';
+                }}
+              />
+            </div>
+            <div>
+              <p className="font-medium text-gray-900">Monitoring</p> {/*username*/}
+              <p className="text-sm text-gray-500">Monitoring Team</p> {/*position*/}
+            </div>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+};
+
+import { Link } from 'react-router-dom';
+
+const NavItem = ({ label, active = false, path = '#' }) => (
+  <Link 
+    to={path}
+    className={`block px-6 py-3 transition-colors relative ${
+      active
+        ? 'text-blue-600 bg-blue-50 font-bold hover:bg-blue-100 hover:text-blue-700'
+        : 'text-gray-500 hover:bg-blue-50 hover:text-blue-600 font-medium'
+    }`}
+  >
+    {active && (
+      <div className="absolute right-0 top-0 h-full w-1 bg-blue-600 rounded-l-md"></div>
+    )}
+    <span className="text-base">{label}</span>
+  </Link>
+);
+
+export default Navigation;
